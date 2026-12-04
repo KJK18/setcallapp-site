@@ -1,0 +1,62 @@
+/* SetCall brand tokens: generated from docs/brand/tokens.json by tools/build-brand.js. Do not edit by hand. */
+:root{
+  --bg:#F4F6FA;
+  --panel:#FFFFFF;
+  --chip:#EBEEF4;
+  --line:#D9DFEA;
+  --line-strong:#7D8AA3;
+  --ink:#0F1A33;
+  --ink-muted:#56637D;
+  --orange:#FF8A1F;
+  --navy:#0F1A33;
+  --on-orange:#1A0D00;
+  --orange-ink:#B4490A;
+  --blue:#1C5FE0;
+  --on-blue:#FFFFFF;
+  --blue-soft:#E6EEFF;
+  --red:#D63346;
+  --red-soft:#FDECEE;
+  --green:#0E7C6B;
+  --amber:#B54708;
+  --whiteboard:#FCFCF9;
+  --court-line:#9AA6BA;
+  --marker-screen:#7A5AF8;
+  --marker-dribble:#C2410C;
+  --marker-shot:#9F1D0A;
+  --font-display:"Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-sans:"Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --space-1:4px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --space-5:24px;
+  --space-6:32px;
+  --space-7:48px;
+  --space-8:96px;
+  --radius-sm:6px;
+  --radius-md:10px;
+  --radius-lg:16px;
+  --radius-pill:999px;
+  --shadow-1:0 1px 2px rgba(7,12,25,.10);
+  --shadow-2:0 16px 40px -12px rgba(7,12,25,.45);
+  color-scheme:light;
+}
+.theme-dark{
+  --bg:#070C19;
+  --panel:#0F1A33;
+  --chip:#18233F;
+  --line:#24324F;
+  --line-strong:#5A6A8C;
+  --ink:#EEF2FA;
+  --ink-muted:#9AA8C4;
+  --orange-ink:#FFA552;
+  --blue:#4F8CFF;
+  --on-blue:#070C19;
+  --blue-soft:#1D2945;
+  --red:#FF4D5E;
+  --red-soft:#3A1620;
+  --green:#2CC5A8;
+  --amber:#FDB022;
+  color-scheme:dark;
+}

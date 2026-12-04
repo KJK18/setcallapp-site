@@ -1,0 +1,388 @@
+<meta charset="utf-8">
+<title>SetCall</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="SetCall. Your X's and O's, in motion: draw basketball plays, watch them run in 2D and 3D with live defence, and show your team at training.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="brand.css">
+<style>
+/* Layout: broadcast-graphic bands around real SetCall screens — split hero with the live 3D view, a "play call" ticker, a bento of genuine screenshots, how-it-works strip, Show team band, chalkboard sign-off. Single dark arena look by choice. */
+:root{
+  /* Colours, fonts, spacing, radii and shadows come from brand.css (the SetCall brand guide). Only layout values live here. */
+  --gut-l:max(16px,env(safe-area-inset-left,0px));
+  --gut-r:max(16px,env(safe-area-inset-right,0px));
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{background:var(--panel);color:var(--ink);font:400 17px/1.6 var(--font-sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:var(--radius-sm)}
+.wrap{max-width:1200px;margin:0 auto;padding-left:var(--gut-l);padding-right:var(--gut-r)}
+h1,h2{font-family:var(--font-display);font-weight:800;line-height:.95;letter-spacing:0;margin:0;text-wrap:balance;text-transform:uppercase}
+h3{font:800 24px/28px var(--font-display);margin:0;text-wrap:balance}
+p{margin:0}
+.eyebrow{font:600 13px/16px var(--font-display);letter-spacing:.08em;text-transform:uppercase;color:var(--orange-ink)}
+.btn{display:inline-flex;align-items:center;gap:var(--space-1);height:44px;font:600 15px/20px var(--font-sans);text-decoration:none;padding:0 var(--space-4);border-radius:var(--radius-sm);border:1px solid var(--line-strong);background:var(--panel);color:var(--ink);transition:filter .15s}
+.btn-go{background:var(--orange);border-color:var(--orange);color:var(--on-orange)}
+.btn:hover{filter:brightness(1.08)}
+.btn svg{width:20px;height:20px}
+
+/* screenshot frame: a dark iPad bezel */
+.frame{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-lg);padding:var(--space-2);box-shadow:var(--shadow-2);max-width:100%}
+.frame img,.frame video{border-radius:var(--radius-md);width:100%;height:auto;display:block;background:var(--bg)}
+.demo{padding-bottom:0}
+.shot-note{font:500 12px/16px var(--font-sans);color:var(--ink-muted);margin-top:var(--space-3)}
+
+/* top bar */
+.top{position:absolute;inset:0 0 auto;z-index:5}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;padding-block:18px}
+.brand{display:flex;align-items:center;text-decoration:none;color:var(--ink)}
+.brand svg{height:36px;width:auto}
+.top nav{display:flex;gap:var(--space-5);font:600 15px/20px var(--font-sans)}
+.top nav a{text-decoration:none;color:var(--ink-muted)}
+.top nav a:hover{color:var(--ink)}
+@media (max-width:640px){.top nav a:not(.nav-try){display:none}}
+.nav-try{color:var(--orange-ink)!important}
+
+/* hero: copy left, the real 3D view right; arena light is CSS */
+.hero{position:relative;isolation:isolate;overflow:hidden;background:var(--panel)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.5fr);gap:clamp(28px,4vw,56px);align-items:center;padding-block:120px 72px}
+.hero-copy{display:grid;gap:22px;min-width:0}
+.hero h1{font-size:clamp(48px,7vw,72px);line-height:68px;line-height:.94}
+.hero h1 span{display:block}
+.hero h1 .o{color:var(--orange)}
+.hero h1 .b{color:var(--blue)}
+.lede{font:400 17px/26px var(--font-sans);color:var(--ink-muted);max-width:32em}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
+.hero .note{font-size:14px;color:var(--ink-muted)}
+.hero-shot{min-width:0;position:relative}
+
+.live{position:absolute;top:-12px;left:var(--space-5);z-index:2;font:600 13px/16px var(--font-display);letter-spacing:.08em;background:var(--red);color:var(--bg);padding:4px 10px;border-radius:var(--radius-pill);text-transform:uppercase}
+@media (max-width:900px){
+  .hero .wrap{grid-template-columns:1fr;padding-block:110px 56px}
+  .hero-shot .frame{transform:none}
+}
+
+/* play-call ticker */
+.ticker{background:var(--bg);color:var(--ink-muted);overflow:hidden;border-block:1px solid var(--line)}
+.ticker-track{display:flex;gap:44px;width:max-content;padding-block:12px;animation:tick 40s linear infinite;font:500 15px/20px var(--font-sans);white-space:nowrap}
+.ticker-track b{font-weight:600;color:var(--ink)}
+.ticker-track span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--orange);margin-right:var(--space-2);vertical-align:2px}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* section shell */
+section.band{padding-block:clamp(64px,9vw,120px)}
+.sec-head{display:grid;gap:14px;max-width:760px;margin-bottom:clamp(36px,5vw,56px)}
+.sec-head h2{font-size:clamp(36px,5vw,48px);line-height:1}
+.sec-head p{color:var(--ink-muted);font:400 17px/26px var(--font-sans);max-width:36em}
+
+/* features: a bento of real screenshots */
+.feat{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-1);overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.card .ph{overflow:hidden;background:var(--bg);border-bottom:1px solid var(--line)}
+.card .ph img{width:100%;height:100%;object-fit:cover}
+.card .tx{padding:var(--space-5);display:grid;gap:var(--space-2);align-content:start}
+.card p{color:var(--ink-muted);font:400 15px/22px var(--font-sans)}
+.tag{font:600 13px/16px var(--font-display);letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+.c-7{grid-column:span 7}.c-5{grid-column:span 5}.c-4{grid-column:span 4}.c-12{grid-column:span 12}
+.share .tx{grid-template-columns:auto minmax(0,1fr);column-gap:22px}.share .tx>*:not(svg){grid-column:2}.share .glyph{grid-row:span 3}
+.share{border-color:var(--blue)}
+@media (max-width:600px){.share .tx{grid-template-columns:1fr}.share .tx>*:not(svg){grid-column:1}.share .glyph{grid-row:auto}}
+/* coming next */
+.next{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.next li{border:1px solid var(--line);background:var(--panel);border-radius:var(--radius-md);padding:var(--space-4) var(--space-5);display:grid;gap:6px;min-width:0}
+.next li.soon{border-style:dashed;background:transparent}.next li.soon .tag{color:var(--orange-ink)}
+.next p{color:var(--ink-muted);font:400 15px/22px var(--font-sans)}
+.ph-edit{aspect-ratio:16/11}.ph-edit img{object-position:left top}
+.ph-2d{aspect-ratio:16/11}.ph-2d img{object-position:center 20%}
+.ph-reads{aspect-ratio:16/11}.ph-reads img{object-position:center bottom}
+.ph-lib{aspect-ratio:16/11}.ph-lib img{object-position:center top}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chips span{font:500 12px/16px var(--font-sans);background:var(--chip);border-radius:var(--radius-pill);padding:4px var(--space-2);color:var(--ink)}
+.mini .glyph{width:50px;height:50px;margin-bottom:4px}
+@media (max-width:900px){.c-7,.c-5{grid-column:span 12}.c-4{grid-column:span 6}}
+@media (max-width:600px){.c-4{grid-column:span 12}}
+
+/* legend strip: the app's diagram symbols */
+.legend{display:flex;flex-wrap:wrap;gap:var(--space-3) var(--space-5);margin-top:var(--space-6);padding:var(--space-4) var(--space-5);border:1px solid var(--line);border-radius:var(--radius-md);color:var(--ink-muted);font:500 15px/20px var(--font-sans)}
+.legend span{display:inline-flex;align-items:center;gap:10px}
+.legend svg{width:46px;height:16px;overflow:visible}
+
+/* how it works */
+.how{background:var(--bg);border-block:1px solid var(--line)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));list-style:none;margin:0;padding:0}
+.step{padding:6px 26px 6px 0;display:grid;gap:12px;align-content:start;min-width:0}
+.step+.step{padding-left:26px;border-left:1px solid var(--line)}
+.step .n{font:800 48px/48px var(--font-display);color:var(--blue)}
+.step p{color:var(--ink-muted);font:400 15px/22px var(--font-sans)}
+.step code{font:400 15px/22px var(--font-sans);font-style:italic;color:var(--ink);background:var(--chip);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-3);display:block}
+@media (max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 0}.step:nth-child(3){padding-left:0;border-left:0}}
+@media (max-width:560px){.steps{grid-template-columns:1fr}.step,.step+.step{padding:0;border-left:0}}
+
+/* two-up: reads / show team */
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(28px,4vw,60px);align-items:center}
+.two.flip{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+.two.flip .two-copy{order:-1}
+@media (max-width:900px){.two,.two.flip{grid-template-columns:1fr}.two.flip .two-copy{order:0}}
+.two-copy{display:grid;gap:18px;min-width:0}
+.two-copy h2{font-size:clamp(36px,5vw,48px);line-height:1}
+.two-copy p{color:var(--ink-muted)}
+.ticks{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.ticks li{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start}
+.ticks li::before{content:"";width:14px;height:14px;margin-top:6px;border:2.5px solid var(--blue);border-radius:50%}
+.ticks li:nth-child(2n)::before{border:0;border-radius:0;background:
+  linear-gradient(45deg,transparent 42%,var(--red) 42% 58%,transparent 58%),
+  linear-gradient(-45deg,transparent 42%,var(--red) 42% 58%,transparent 58%)}
+.show-band{background:var(--bg);border-block:1px solid var(--line)}
+
+/* final CTA on chalkboard (the same art as the app's Play library banner) */
+.final{position:relative;isolation:isolate;overflow:hidden}
+.final img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:40% 50%;z-index:-2;opacity:.7}
+.final::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(255,255,255,.96) 0%,rgba(255,255,255,.8) 50%,rgba(255,255,255,.1))}
+.final .wrap{padding-block:clamp(80px,11vw,150px);display:grid;gap:22px;justify-items:start}
+.final h2{font-size:clamp(48px,7vw,72px);line-height:.94}
+.final h2 span{color:var(--orange)}
+.final p{color:var(--ink-muted);max-width:30em;font:400 17px/26px var(--font-sans)}
+
+footer{border-top:1px solid var(--line);color:var(--ink-muted);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:14px 30px;justify-content:space-between;align-items:center;padding-block:28px}
+footer .brand svg{height:28px}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="SetCall home"><svg viewBox="0 0 226 80" aria-hidden="true"><path d="M11.975999999999999 52.524Q11.975999999999999 51.84 12.128 50.472L12.356 48.116Q12.432 47.736000000000004 12.736 47.47Q13.04 47.204 13.42 47.204H23.68Q24.516 47.204 24.516 48.116L24.288 49.864000000000004L24.212 50.624Q24.212 52.068 24.933999999999997 52.942Q25.656 53.816 26.796 53.816Q28.24 53.816 29.266 52.638000000000005Q30.291999999999998 51.46 30.291999999999998 49.56Q30.291999999999998 48.116 29.113999999999997 46.748Q27.936 45.379999999999995 24.592 42.644000000000005Q21.4 40.06 19.5 38.160000000000004Q17.6 36.260000000000005 16.194000000000003 33.486000000000004Q14.788 30.712000000000003 14.788 27.14Q14.788 22.200000000000003 16.991999999999997 18.324Q19.195999999999998 14.448 23.072 12.32Q26.948 10.192 31.812 10.192Q37.968 10.192 41.616 13.650000000000002Q45.263999999999996 17.108000000000004 45.263999999999996 22.884Q45.263999999999996 23.567999999999998 45.112 25.088L44.884 26.912Q44.808 27.292 44.504 27.558Q44.199999999999996 27.823999999999998 43.82 27.823999999999998H33.635999999999996Q32.8 27.823999999999998 32.8 26.912L33.104 24.784Q33.256 23.112000000000002 32.534 22.048000000000002Q31.812 20.984 30.444 20.984Q29.0 20.984 27.974 22.276Q26.948 23.567999999999998 26.948 25.544000000000004Q26.948 27.14 28.125999999999998 28.622Q29.304 30.104 32.42 32.688Q36.296 35.956 38.233999999999995 37.97Q40.172 39.984 41.349999999999994 42.30200000000001Q42.528 44.620000000000005 42.528 47.584Q42.528 48.192 42.376 49.712Q41.54 56.552 36.866 60.58Q32.192 64.608 25.427999999999997 64.608Q19.195999999999998 64.608 15.585999999999999 61.30200000000001Q11.975999999999999 57.996 11.975999999999999 52.524ZM74.448 47.812H58.412Q58.108 47.812 57.955999999999996 48.192L57.727999999999994 50.472Q57.576 51.992000000000004 58.146 52.904Q58.715999999999994 53.816 59.855999999999995 53.816Q61.756 53.816 62.81999999999999 51.156Q63.048 50.32 63.884 50.32L73.916 50.928Q74.29599999999999 50.928 74.524 51.194Q74.752 51.46 74.676 51.916Q73.536 58.3 69.54599999999999 61.454Q65.556 64.608 58.564 64.608Q52.18 64.608 48.684 61.682Q45.187999999999995 58.756 45.187999999999995 53.512Q45.187999999999995 52.828 45.339999999999996 51.46L47.088 37.248000000000005Q47.848 31.32 52.217999999999996 27.71Q56.587999999999994 24.1 63.504 24.1Q69.812 24.1 73.30799999999999 27.102Q76.804 30.104 76.804 35.272000000000006Q76.804 35.879999999999995 76.65199999999999 37.248000000000005L75.43599999999999 46.900000000000006Q75.43599999999999 47.28 75.132 47.546Q74.828 47.812 74.448 47.812ZM59.248 38.236000000000004 58.943999999999996 40.592Q58.792 40.972 59.248 40.972H63.58Q63.884 40.972 64.036 40.592L64.264 38.236000000000004Q64.34 38.007999999999996 64.34 37.476Q64.34 36.336 63.77 35.614Q63.2 34.891999999999996 62.211999999999996 34.891999999999996Q61.072 34.891999999999996 60.236000000000004 35.842Q59.4 36.792 59.248 38.236000000000004ZM98.768 33.448H94.968Q94.58800000000001 33.448 94.58800000000001 33.828L92.61200000000001 50.092L92.536 50.928Q92.536 52.22 93.182 52.714Q93.828 53.208 95.04400000000001 53.132H95.34800000000001Q96.184 53.132 96.184 54.044L95.04400000000001 63.088Q94.968 63.468 94.702 63.734Q94.436 64.0 94.05600000000001 64.0H90.712Q85.468 64.0 82.77000000000001 62.518Q80.072 61.036 80.072 56.932Q80.072 56.324 80.224 55.108000000000004L82.884 33.828Q82.884 33.448 82.504 33.448H80.14800000000001Q79.768 33.448 79.54 33.182Q79.31200000000001 32.916 79.388 32.536L80.224 25.619999999999997Q80.30000000000001 25.240000000000002 80.566 24.974Q80.83200000000001 24.708 81.212 24.708H83.644Q83.796 24.708 83.91 24.594Q84.024 24.480000000000004 84.024 24.328000000000003L85.08800000000001 15.892000000000003Q85.08800000000001 15.512 85.39200000000001 15.246000000000002Q85.69600000000001 14.980000000000004 86.07600000000001 14.980000000000004H96.03200000000001Q96.412 14.980000000000004 96.64000000000001 15.246000000000002Q96.86800000000001 15.512 96.792 15.892000000000003L95.72800000000001 24.328000000000003Q95.72800000000001 24.708 96.03200000000001 24.708H99.83200000000001Q100.212 24.708 100.44 24.974Q100.668 25.240000000000002 100.59200000000001 25.619999999999997L99.756 32.536Q99.68 32.916 99.41400000000002 33.182Q99.14800000000001 33.448 98.768 33.448ZM100.66799999999999 51.536Q100.66799999999999 50.7 100.82 49.028L103.708 25.695999999999998Q104.544 18.552 109.256 14.372Q113.968 10.192 120.96 10.192Q127.344 10.192 131.03 13.650000000000002Q134.716 17.108000000000004 134.716 23.112000000000002Q134.716 23.872 134.564 25.695999999999998L134.488 26.380000000000003Q134.412 26.759999999999998 134.14600000000002 27.026Q133.88 27.292 133.5 27.292L122.93599999999999 27.747999999999998Q122.1 27.747999999999998 122.176 26.836L122.47999999999999 24.784Q122.632 23.036 121.872 22.01Q121.112 20.984 119.668 20.984Q118.22399999999999 20.984 117.23599999999999 22.01Q116.24799999999999 23.036 116.02 24.784L112.904 50.092Q112.752 51.764 113.47399999999999 52.790000000000006Q114.196 53.816 115.64 53.816Q117.084 53.816 118.11 52.790000000000006Q119.136 51.764 119.364 50.092L119.592 47.888000000000005Q119.668 47.507999999999996 119.934 47.242Q120.2 46.976 120.58 46.976L130.992 47.432Q131.828 47.432 131.828 48.344L131.676 49.028Q130.84 56.096000000000004 126.09 60.352000000000004Q121.34 64.608 114.348 64.608Q107.964 64.608 104.316 61.112Q100.66799999999999 57.616 100.66799999999999 51.536ZM156.376 24.708H166.864Q167.244 24.708 167.47199999999998 24.974Q167.7 25.240000000000002 167.624 25.619999999999997L162.988 63.088Q162.912 63.468 162.64600000000002 63.734Q162.38 64.0 162.0 64.0H151.512Q151.132 64.0 150.904 63.734Q150.67600000000002 63.468 150.752 63.088L151.056 61.112Q151.056 60.808 150.904 60.808Q150.752 60.808 150.6 61.036Q148.016 64.608 143.45600000000002 64.608Q134.716 64.608 134.716 54.804Q134.716 53.132 134.94400000000002 51.46L136.692 37.248000000000005Q138.364 24.1 148.39600000000002 24.1Q152.95600000000002 24.1 154.704 27.747999999999998Q154.78 28.052 154.93200000000002 28.014Q155.084 27.976 155.16 27.672000000000004L155.388 25.619999999999997Q155.464 25.240000000000002 155.73000000000002 24.974Q155.996 24.708 156.376 24.708ZM152.348 50.472 153.792 38.236000000000004Q153.868 38.007999999999996 153.868 37.476Q153.868 36.336 153.26 35.614Q152.65200000000002 34.891999999999996 151.66400000000002 34.891999999999996Q150.6 34.891999999999996 149.80200000000002 35.804Q149.00400000000002 36.716 148.852 38.236000000000004L147.332 50.472Q147.18 51.992000000000004 147.712 52.904Q148.244 53.816 149.308 53.816Q150.524 53.816 151.36 52.904Q152.196 51.992000000000004 152.348 50.472ZM167.092 63.088 173.4 11.712000000000003Q173.476 11.332 173.74200000000002 11.066000000000003Q174.008 10.800000000000004 174.388 10.800000000000004H184.876Q185.256 10.800000000000004 185.484 11.066000000000003Q185.71200000000002 11.332 185.63600000000002 11.712000000000003L179.328 63.088Q179.252 63.468 178.986 63.734Q178.72 64.0 178.34 64.0H167.852Q167.472 64.0 167.24400000000003 63.734Q167.01600000000002 63.468 167.092 63.088ZM183.28 63.088 189.588 11.712000000000003Q189.664 11.332 189.93 11.066000000000003Q190.196 10.800000000000004 190.576 10.800000000000004H201.064Q201.444 10.800000000000004 201.672 11.066000000000003Q201.9 11.332 201.824 11.712000000000003L195.516 63.088Q195.44 63.468 195.17399999999998 63.734Q194.908 64.0 194.528 64.0H184.04Q183.66 64.0 183.43200000000002 63.734Q183.204 63.468 183.28 63.088Z" fill="currentColor"/><circle cx="209.85999999999999" cy="56" r="8; fill:var(--orange)"/><g fill="none; stroke:var(--navy)" stroke-width="1.28" stroke-linecap="round"><path d="M201.85999999999999 56H217.85999999999999M209.85999999999999 48V64"/><path d="M204.89999999999998 49.76Q208.42 56 204.89999999999998 62.24"/><path d="M214.82 49.76Q211.29999999999998 56 214.82 62.24"/></g></svg></a>
+    <nav aria-label="Sections">
+      <a href="#demo">Demo</a>
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#show">Show team</a>
+      <a class="nav-try" href="https://play.setcallapp.com" target="_blank" rel="noopener">Try it</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="h-hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <p class="eyebrow">Your X's and O's, in motion</p>
+        <h1 id="h-hero"><span>Draw it.</span><span class="b">Run it.</span><span class="o">Call it.</span></h1>
+        <p class="lede">SetCall turns your plays into moving pictures. Draw a set on the iPad and watch all ten players run it in 2D and 3D. Then show it on the big screen at training, or send it to your players' phones, so everyone knows their role.</p>
+        <div class="ctas">
+          <a class="btn btn-go" href="https://play.setcallapp.com" target="_blank" rel="noopener">Try it now
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="btn btn-ghost" href="#features">See the screens</a>
+        </div>
+        <p class="note">Free to try in the browser. Built for iPad, works on any laptop.</p>
+      </div>
+      <figure class="hero-shot" style="margin:0">
+        <span class="live">3D view</span>
+        <div class="frame"><img src="img/app-3d.jpg" width="1600" height="999" alt="SetCall's 3D view from the sideline: blue offence and red defence on a wood court in a dark arena, mid Spain pick-and-roll with a screen marker" fetchpriority="high"></div>
+        <figcaption class="shot-note">Real screen: Spain Pick &amp; Roll, step 2, sideline camera.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span><b>5</b> sets a ball screen for <b>1</b></span><span><b>1</b> drives to the right elbow</span><span><b>5</b> rolls to the rim</span><span><b>2</b> back-screens 5's defender</span><span>vs <b>2-3 zone</b></span><span><b>2</b> pops to the top for three</span><span><b>3</b> lifts from the corner</span><span>vs <b>1-3-1 trap</b></span>
+      <span><b>5</b> sets a ball screen for <b>1</b></span><span><b>1</b> drives to the right elbow</span><span><b>5</b> rolls to the rim</span><span><b>2</b> back-screens 5's defender</span><span>vs <b>2-3 zone</b></span><span><b>2</b> pops to the top for three</span><span><b>3</b> lifts from the corner</span><span>vs <b>1-3-1 trap</b></span>
+    </div>
+  </div>
+
+  <section class="band demo" id="demo" aria-labelledby="h-demo">
+    <div class="wrap two flip">
+      <div class="two-copy">
+        <p class="eyebrow">Watch a play run</p>
+        <h2 id="h-demo">Spain pick and roll in 12 seconds</h2>
+        <p>Step one: 5 screens for 1 at the top. Step two: 5 rolls while 2 back-screens 5's defender. Step three: 2 pops, 1 throws the lob. The defence reacts the whole way, and each step's job sits underneath.</p>
+        <p class="shot-note">Recorded straight from the app in Show team mode, sideline camera. No sound.</p>
+      </div>
+      <figure style="margin:0;min-width:0">
+        <div class="frame"><video src="img/demo-spain-pnr.mp4" poster="img/demo-poster.jpg" width="1024" height="768" autoplay muted loop playsinline controls preload="metadata" aria-label="SetCall running Spain Pick and Roll in 3D: ball screen, roll and back screen, pop and lob, finish at the rim"></video></div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="band" id="features" aria-labelledby="h-feat">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">What's on the clipboard</p>
+        <h2 id="h-feat">Everything a whiteboard can't do</h2>
+        <p>The marker board shows where players start. SetCall shows the whole play: who moves, when, and what to do when the defence takes something away. Every picture below is the real app.</p>
+      </div>
+
+      <div class="feat">
+        <article class="card c-7">
+          <div class="ph ph-edit"><img src="img/app-edit.jpg" width="1600" height="1199" alt="Edit play screen: the court with players 1 to 5, drawn cuts, a dribble and a screen, and the step list with an instruction for each player" loading="lazy"></div>
+          <div class="tx">
+            <span class="tag">DRAW PLAYS · TAP-A-PLAYER MENUS</span>
+            <h3>Draw it like a marker board</h3>
+            <p>Tap a player for his options (cut, dribble, screen, pass, hand-off, shoot), or drag him to where he finishes. Each step gets a plain-English job for every player.</p>
+          </div>
+        </article>
+        <article class="card c-5">
+          <div class="ph ph-2d"><img src="img/app-2d.jpg" width="1100" height="1100" alt="2D court diagram with numbered offence, labelled defenders (BALL, DENY, HELP, LOW) and cut, dribble and screen lines" loading="lazy"></div>
+          <div class="tx">
+            <span class="tag">2D + 3D</span>
+            <h3>Classic diagram, or the arena</h3>
+            <p>Watch the standard play diagram, flip to 3D, or show both at once. In 3D you can ride with the ball or see the floor through any player's eyes.</p>
+          </div>
+        </article>
+
+        <article class="card c-5">
+          <div class="ph ph-reads"><img src="img/app-reads.jpg" width="823" height="1300" alt="Reads card: '1 comes off 5's ball screen. What's he reading?' with his looks in order and options for each defensive coverage" loading="lazy"></div>
+          <div class="tx">
+            <span class="tag">LIVE DEFENCE + READS</span>
+            <h3>Stop at the read</h3>
+            <p>The play pauses at each decision and lists the looks in order, plus the answer for each coverage: under, over the top, switch or hedge.</p>
+          </div>
+        </article>
+        <article class="card c-7">
+          <div class="ph ph-lib"><img src="img/app-library.jpg" width="1300" height="1244" alt="Play library filtered to zone offence, showing plays such as 1-3-1 High-Low vs 2-3 Zone and Baseline Runner vs 2-3 Zone" loading="lazy"></div>
+          <div class="tx">
+            <span class="tag">PLAY LIBRARY</span>
+            <h3>150 plays ready to run</h3>
+            <p>Baseline and sideline inbounds, half-court sets, zone offence, press breaks and late-game plays, each with coaching points and variants. Search by name or nickname.</p>
+          </div>
+        </article>
+
+        <article class="card c-4 mini">
+          <div class="tx">
+            <svg class="glyph" viewBox="0 0 54 54" aria-hidden="true"><circle cx="16" cy="18" r="6" fill="none; stroke:var(--blue)" stroke-width="2.4"/><circle cx="38" cy="18" r="6" fill="none; stroke:var(--blue)" stroke-width="2.4"/><path d="M10 36l8 8M18 36l-8 8M23 36l8 8M31 36l-8 8M36 36l8 8M44 36l-8 8; stroke:var(--red)" stroke-width="2.4" stroke-linecap="round"/></svg>
+            <span class="tag">EVERY DEFENCE</span>
+            <h3>Run it against anything</h3>
+            <p>Defenders guard, help, shift with the ball and trap. Switch any play to:</p>
+            <div class="chips"><span>Man</span><span>Pack line</span><span>2-3</span><span>3-2</span><span>1-2-2</span><span>1-3-1</span><span>Match-up</span><span>Box-and-1</span><span>Triangle-and-2</span><span>1-3-1 trap</span><span>4 presses</span></div>
+          </div>
+        </article>
+        <article class="card c-4 mini">
+          <div class="tx">
+            <svg class="glyph" viewBox="0 0 54 54" aria-hidden="true"><rect x="5" y="9" width="44" height="34" rx="6" fill="none; stroke:var(--blue)" stroke-width="2.4"/><circle cx="46" cy="26" r="1.6; fill:var(--blue)"/><circle cx="20" cy="22" r="4" fill="none; stroke:var(--ink)" stroke-width="2"/><path d="M29 26l6 6M35 26l-6 6; stroke:var(--red)" stroke-width="2.2" stroke-linecap="round"/></svg>
+            <span class="tag">IPAD-FIRST</span>
+            <h3>Made for the sideline</h3>
+            <p>Big buttons, finger-friendly drawing, and a layout sized for the iPad. It also runs on a laptop or phone in any browser.</p>
+          </div>
+        </article>
+        <article class="card c-12 mini share">
+          <div class="tx">
+            <svg class="glyph" viewBox="0 0 54 54" aria-hidden="true"><rect x="15" y="4" width="24" height="46" rx="5" fill="none; stroke:var(--blue)" stroke-width="2.4"/><circle cx="23" cy="20" r="3.5" fill="none; stroke:var(--ink)" stroke-width="2"/><path d="M23 24q2 10 10 8" fill="none; stroke:var(--orange)" stroke-width="2.2" stroke-linecap="round"/><path d="M24 44h6; stroke:var(--blue)" stroke-width="2.4" stroke-linecap="round"/></svg>
+            <span class="tag">SEND TO PLAYERS · NO LOGIN</span>
+            <h3>Every player gets the play on their phone</h3>
+            <p>Send one link. Players open it on any phone and watch the whole play, all ten players, in 2D or 3D. Tap "I'm the 3" and everyone else fades back so they see their own path and their job at each step. No account needed.</p>
+          </div>
+        </article>
+        <article class="card c-4 mini">
+          <div class="tx">
+            <svg class="glyph" viewBox="0 0 54 54" aria-hidden="true"><path d="M8 40h38"style="stroke:var(--ink)" stroke-width="2.2"/><path d="M12 30q8-14 16-4t16-6" fill="none; stroke:var(--orange)" stroke-width="2.4"/><circle cx="12" cy="30" r="3.5; fill:var(--blue)"/></svg>
+            <span class="tag">STEP BY STEP</span>
+            <h3>Slow it right down</h3>
+            <p>Step forwards and back, pause after each step, or follow one position (PG, SG, SF, PF, C) so each player learns their own part.</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="legend" aria-label="Diagram symbols used in SetCall">
+        <span><svg viewBox="0 0 46 16"><path d="M2 8h34; stroke:var(--ink)" stroke-width="2.2"/><path d="M32 3l7 5-7 5" fill="none; stroke:var(--ink)" stroke-width="2.2"/></svg>Cut</span>
+        <span><svg viewBox="0 0 46 16"><path d="M2 8q4-6 8 0t8 0 8 0 8 0" fill="none; stroke:var(--orange)" stroke-width="2.2"/><path d="M34 3l7 5-7 5" fill="none; stroke:var(--orange)" stroke-width="2.2"/></svg>Dribble</span>
+        <span><svg viewBox="0 0 46 16"><path d="M2 8h32M34 1v14; stroke:var(--ink)" stroke-width="2.6"/></svg>Screen</span>
+        <span><svg viewBox="0 0 46 16"><path d="M2 8h34; stroke:var(--ink)" stroke-width="2.2" stroke-dasharray="4 4"/><path d="M32 3l7 5-7 5" fill="none; stroke:var(--ink)" stroke-width="2.2"/></svg>Pass / shot</span>
+        <span><svg viewBox="0 0 46 16"><circle cx="9" cy="8" r="6; fill:var(--blue)"/><circle cx="31" cy="8" r="6" fill="none; stroke:var(--red)" stroke-width="2"/><path d="M28 5l6 6M34 5l-6 6; stroke:var(--red)" stroke-width="1.6"/></svg>Offence / defence</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="band how" id="how" aria-labelledby="h-how">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">How it works</p>
+        <h2 id="h-how">From timeout to training in four steps</h2>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <span class="n">1</span>
+          <h3>Pick or draw</h3>
+          <p>Start from the play library, or draw your own set on the court.</p>
+        </li>
+        <li class="step">
+          <span class="n">2</span>
+          <h3>Add the steps</h3>
+          <p>Tap a player and choose his move, or type it the way you'd say it in a huddle.</p>
+          <code>5 sets a ball screen for 1</code>
+        </li>
+        <li class="step">
+          <span class="n">3</span>
+          <h3>Press play</h3>
+          <p>Watch it run in 2D or 3D against any defence. Stop at the reads and talk through each option.</p>
+        </li>
+        <li class="step">
+          <span class="n">4</span>
+          <h3>Show the team</h3>
+          <p>Go full screen at training and step through it so each player sees their role.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band" id="next" aria-labelledby="h-next">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Just added</p>
+        <h2 id="h-next">New in SetCall</h2>
+        <p>In the app now, plus what we're building next.</p>
+      </div>
+      <ul class="next">
+        <li><span class="tag">Accounts</span><h3>Your plays everywhere</h3><p>Sign in with your email and your plays and teams follow you from iPad to phone to laptop.</p></li>
+        <li><span class="tag">Play sheets</span><h3>Print the play</h3><p>A one-page sheet with every step, the reads and each player's role.</p></li>
+        <li><span class="tag">iPhone</span><h3>In your pocket</h3><p>A phone layout made for running plays courtside.</p></li>
+        <li><span class="tag">Practice</span><h3>Drills that move</h3><p>36 animated drills, offence and defence, plus a practice planner.</p></li>
+        <li><span class="tag">Team playbook</span><h3>One link for the team</h3><p>Send your players one link, with an optional PIN. They see the plays, never your team list.</p></li>
+        <li class="soon"><span class="tag">Coming next</span><h3>Scouting and 300 plays</h3><p>Draw the opponent's sets and see which of your plays beat them, and a library twice the size, sorted by situation.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band show-band" id="show" aria-labelledby="h-show">
+    <div class="wrap two">
+      <figure style="margin:0;min-width:0">
+        <div class="frame"><img src="img/app-show.jpg" width="1600" height="1199" alt="Show team mode: the 3D court fills the screen with the step title and large Play, Defense, Reads, Camera and Ride buttons along the bottom" loading="lazy"></div>
+        <figcaption class="shot-note">Real screen: Show team mode on an iPad-sized display.</figcaption>
+      </figure>
+      <div class="two-copy">
+        <p class="eyebrow">Show team mode</p>
+        <h2 id="h-show">Run the walkthrough on the big screen</h2>
+        <p>One tap hides the editing tools and fills the screen with the court. Plug the iPad into a TV at training and step through the play while the team watches.</p>
+        <ul class="ticks">
+          <li>Big Play, Step and Reads buttons you can hit from across the gym.</li>
+          <li>Turn the defence on or off to teach spacing first.</li>
+          <li>Change the camera, or ride along with one player.</li>
+          <li>Each step's job written underneath in plain English.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="final" aria-labelledby="h-final">
+    <img src="img/chalk.jpg" alt="" loading="lazy">
+    <div class="wrap">
+      <h2 id="h-final">Your next set<br>is <span>one tap</span> away.</h2>
+      <p>Open SetCall in your browser or on the iPad. Pick a play from the library and press play.</p>
+      <a class="btn btn-go" href="https://play.setcallapp.com" target="_blank" rel="noopener">Try SetCall
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Back to top"><svg viewBox="0 0 226 80" aria-hidden="true"><path d="M11.975999999999999 52.524Q11.975999999999999 51.84 12.128 50.472L12.356 48.116Q12.432 47.736000000000004 12.736 47.47Q13.04 47.204 13.42 47.204H23.68Q24.516 47.204 24.516 48.116L24.288 49.864000000000004L24.212 50.624Q24.212 52.068 24.933999999999997 52.942Q25.656 53.816 26.796 53.816Q28.24 53.816 29.266 52.638000000000005Q30.291999999999998 51.46 30.291999999999998 49.56Q30.291999999999998 48.116 29.113999999999997 46.748Q27.936 45.379999999999995 24.592 42.644000000000005Q21.4 40.06 19.5 38.160000000000004Q17.6 36.260000000000005 16.194000000000003 33.486000000000004Q14.788 30.712000000000003 14.788 27.14Q14.788 22.200000000000003 16.991999999999997 18.324Q19.195999999999998 14.448 23.072 12.32Q26.948 10.192 31.812 10.192Q37.968 10.192 41.616 13.650000000000002Q45.263999999999996 17.108000000000004 45.263999999999996 22.884Q45.263999999999996 23.567999999999998 45.112 25.088L44.884 26.912Q44.808 27.292 44.504 27.558Q44.199999999999996 27.823999999999998 43.82 27.823999999999998H33.635999999999996Q32.8 27.823999999999998 32.8 26.912L33.104 24.784Q33.256 23.112000000000002 32.534 22.048000000000002Q31.812 20.984 30.444 20.984Q29.0 20.984 27.974 22.276Q26.948 23.567999999999998 26.948 25.544000000000004Q26.948 27.14 28.125999999999998 28.622Q29.304 30.104 32.42 32.688Q36.296 35.956 38.233999999999995 37.97Q40.172 39.984 41.349999999999994 42.30200000000001Q42.528 44.620000000000005 42.528 47.584Q42.528 48.192 42.376 49.712Q41.54 56.552 36.866 60.58Q32.192 64.608 25.427999999999997 64.608Q19.195999999999998 64.608 15.585999999999999 61.30200000000001Q11.975999999999999 57.996 11.975999999999999 52.524ZM74.448 47.812H58.412Q58.108 47.812 57.955999999999996 48.192L57.727999999999994 50.472Q57.576 51.992000000000004 58.146 52.904Q58.715999999999994 53.816 59.855999999999995 53.816Q61.756 53.816 62.81999999999999 51.156Q63.048 50.32 63.884 50.32L73.916 50.928Q74.29599999999999 50.928 74.524 51.194Q74.752 51.46 74.676 51.916Q73.536 58.3 69.54599999999999 61.454Q65.556 64.608 58.564 64.608Q52.18 64.608 48.684 61.682Q45.187999999999995 58.756 45.187999999999995 53.512Q45.187999999999995 52.828 45.339999999999996 51.46L47.088 37.248000000000005Q47.848 31.32 52.217999999999996 27.71Q56.587999999999994 24.1 63.504 24.1Q69.812 24.1 73.30799999999999 27.102Q76.804 30.104 76.804 35.272000000000006Q76.804 35.879999999999995 76.65199999999999 37.248000000000005L75.43599999999999 46.900000000000006Q75.43599999999999 47.28 75.132 47.546Q74.828 47.812 74.448 47.812ZM59.248 38.236000000000004 58.943999999999996 40.592Q58.792 40.972 59.248 40.972H63.58Q63.884 40.972 64.036 40.592L64.264 38.236000000000004Q64.34 38.007999999999996 64.34 37.476Q64.34 36.336 63.77 35.614Q63.2 34.891999999999996 62.211999999999996 34.891999999999996Q61.072 34.891999999999996 60.236000000000004 35.842Q59.4 36.792 59.248 38.236000000000004ZM98.768 33.448H94.968Q94.58800000000001 33.448 94.58800000000001 33.828L92.61200000000001 50.092L92.536 50.928Q92.536 52.22 93.182 52.714Q93.828 53.208 95.04400000000001 53.132H95.34800000000001Q96.184 53.132 96.184 54.044L95.04400000000001 63.088Q94.968 63.468 94.702 63.734Q94.436 64.0 94.05600000000001 64.0H90.712Q85.468 64.0 82.77000000000001 62.518Q80.072 61.036 80.072 56.932Q80.072 56.324 80.224 55.108000000000004L82.884 33.828Q82.884 33.448 82.504 33.448H80.14800000000001Q79.768 33.448 79.54 33.182Q79.31200000000001 32.916 79.388 32.536L80.224 25.619999999999997Q80.30000000000001 25.240000000000002 80.566 24.974Q80.83200000000001 24.708 81.212 24.708H83.644Q83.796 24.708 83.91 24.594Q84.024 24.480000000000004 84.024 24.328000000000003L85.08800000000001 15.892000000000003Q85.08800000000001 15.512 85.39200000000001 15.246000000000002Q85.69600000000001 14.980000000000004 86.07600000000001 14.980000000000004H96.03200000000001Q96.412 14.980000000000004 96.64000000000001 15.246000000000002Q96.86800000000001 15.512 96.792 15.892000000000003L95.72800000000001 24.328000000000003Q95.72800000000001 24.708 96.03200000000001 24.708H99.83200000000001Q100.212 24.708 100.44 24.974Q100.668 25.240000000000002 100.59200000000001 25.619999999999997L99.756 32.536Q99.68 32.916 99.41400000000002 33.182Q99.14800000000001 33.448 98.768 33.448ZM100.66799999999999 51.536Q100.66799999999999 50.7 100.82 49.028L103.708 25.695999999999998Q104.544 18.552 109.256 14.372Q113.968 10.192 120.96 10.192Q127.344 10.192 131.03 13.650000000000002Q134.716 17.108000000000004 134.716 23.112000000000002Q134.716 23.872 134.564 25.695999999999998L134.488 26.380000000000003Q134.412 26.759999999999998 134.14600000000002 27.026Q133.88 27.292 133.5 27.292L122.93599999999999 27.747999999999998Q122.1 27.747999999999998 122.176 26.836L122.47999999999999 24.784Q122.632 23.036 121.872 22.01Q121.112 20.984 119.668 20.984Q118.22399999999999 20.984 117.23599999999999 22.01Q116.24799999999999 23.036 116.02 24.784L112.904 50.092Q112.752 51.764 113.47399999999999 52.790000000000006Q114.196 53.816 115.64 53.816Q117.084 53.816 118.11 52.790000000000006Q119.136 51.764 119.364 50.092L119.592 47.888000000000005Q119.668 47.507999999999996 119.934 47.242Q120.2 46.976 120.58 46.976L130.992 47.432Q131.828 47.432 131.828 48.344L131.676 49.028Q130.84 56.096000000000004 126.09 60.352000000000004Q121.34 64.608 114.348 64.608Q107.964 64.608 104.316 61.112Q100.66799999999999 57.616 100.66799999999999 51.536ZM156.376 24.708H166.864Q167.244 24.708 167.47199999999998 24.974Q167.7 25.240000000000002 167.624 25.619999999999997L162.988 63.088Q162.912 63.468 162.64600000000002 63.734Q162.38 64.0 162.0 64.0H151.512Q151.132 64.0 150.904 63.734Q150.67600000000002 63.468 150.752 63.088L151.056 61.112Q151.056 60.808 150.904 60.808Q150.752 60.808 150.6 61.036Q148.016 64.608 143.45600000000002 64.608Q134.716 64.608 134.716 54.804Q134.716 53.132 134.94400000000002 51.46L136.692 37.248000000000005Q138.364 24.1 148.39600000000002 24.1Q152.95600000000002 24.1 154.704 27.747999999999998Q154.78 28.052 154.93200000000002 28.014Q155.084 27.976 155.16 27.672000000000004L155.388 25.619999999999997Q155.464 25.240000000000002 155.73000000000002 24.974Q155.996 24.708 156.376 24.708ZM152.348 50.472 153.792 38.236000000000004Q153.868 38.007999999999996 153.868 37.476Q153.868 36.336 153.26 35.614Q152.65200000000002 34.891999999999996 151.66400000000002 34.891999999999996Q150.6 34.891999999999996 149.80200000000002 35.804Q149.00400000000002 36.716 148.852 38.236000000000004L147.332 50.472Q147.18 51.992000000000004 147.712 52.904Q148.244 53.816 149.308 53.816Q150.524 53.816 151.36 52.904Q152.196 51.992000000000004 152.348 50.472ZM167.092 63.088 173.4 11.712000000000003Q173.476 11.332 173.74200000000002 11.066000000000003Q174.008 10.800000000000004 174.388 10.800000000000004H184.876Q185.256 10.800000000000004 185.484 11.066000000000003Q185.71200000000002 11.332 185.63600000000002 11.712000000000003L179.328 63.088Q179.252 63.468 178.986 63.734Q178.72 64.0 178.34 64.0H167.852Q167.472 64.0 167.24400000000003 63.734Q167.01600000000002 63.468 167.092 63.088ZM183.28 63.088 189.588 11.712000000000003Q189.664 11.332 189.93 11.066000000000003Q190.196 10.800000000000004 190.576 10.800000000000004H201.064Q201.444 10.800000000000004 201.672 11.066000000000003Q201.9 11.332 201.824 11.712000000000003L195.516 63.088Q195.44 63.468 195.17399999999998 63.734Q194.908 64.0 194.528 64.0H184.04Q183.66 64.0 183.43200000000002 63.734Q183.204 63.468 183.28 63.088Z" fill="currentColor"/><circle cx="209.85999999999999" cy="56" r="8; fill:var(--orange)"/><g fill="none; stroke:var(--navy)" stroke-width="1.28" stroke-linecap="round"><path d="M201.85999999999999 56H217.85999999999999M209.85999999999999 48V64"/><path d="M204.89999999999998 49.76Q208.42 56 204.89999999999998 62.24"/><path d="M214.82 49.76Q211.29999999999998 56 214.82 62.24"/></g></svg></a>
+    <span>Your X's and O's, in motion.</span>
+    <span>No ads. No tracking. © 2026 SetCall</span>
+  </div>
+</footer>
